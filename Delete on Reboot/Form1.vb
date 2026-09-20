@@ -211,21 +211,15 @@ Public Class Form1
             Dim path As String = selectedItem.strFileToBeWorkedOn ' Path to check
 
             Try
-                ' Get the attributes of the file/directory
-                Dim attributes As IO.FileAttributes = IO.File.GetAttributes(path)
-
-                ' Check if the path exists and is a directory or file
-                If (attributes And IO.FileAttributes.Directory) = IO.FileAttributes.Directory Then
+                If IO.Directory.Exists(path) OrElse IO.File.Exists(path) Then
                     SelectFileInWindowsExplorer(path)
                 Else
-                    SelectFileInWindowsExplorer(path)
+                    Dim pathType As String = If(String.IsNullOrEmpty(IO.Path.GetExtension(path)), "folder", "file")
+                    MsgBox($"The {pathType} {strQuote}{path}{strQuote} doesn't exist.", MsgBoxStyle.Exclamation, "Error")
                 End If
-            Catch ex As IO.FileNotFoundException
-                ' Path does not exist
-                MsgBox($"The file or directory {strQuote}{path}{strQuote} no longer exists.", MsgBoxStyle.Exclamation, "Error")
             Catch ex As Exception
                 ' Other error (e.g., permission issue)
-                MsgBox($"An error occurred while accessing {strQuote}{path}{strQuote}. {ex.Message}", MsgBoxStyle.Exclamation, "Error")
+                MsgBox($"An error occurred while accessing {strQuote}{path}{strQuote}.{vbCrLf}{vbCrLf}{ex.Message}", MsgBoxStyle.Exclamation, "Error")
             End Try
         End If
     End Sub

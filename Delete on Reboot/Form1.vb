@@ -13,13 +13,22 @@ Public Class Form1
     Private Sub btnBrowse_Click(sender As Object, e As EventArgs) Handles btnBrowse.Click
         ' Set the title of the OpenFileDialog and show it
         OpenFileDialog1.Title = "Select a file to be deleted on reboot..."
-        OpenFileDialog1.ShowDialog()
-    End Sub
+        OpenFileDialog1.Multiselect = True
 
-    ' Event handler for when a file is selected in the OpenFileDialog
-    Private Sub OpenFileDialog1_FileOk(sender As Object, e As System.ComponentModel.CancelEventArgs) Handles OpenFileDialog1.FileOk
-        ' Set the selected file path to the text box
-        txtFile.Text = OpenFileDialog1.FileName
+        If OpenFileDialog1.ShowDialog() = DialogResult.OK Then
+            If OpenFileDialog1.FileNames.Count > 1 Then
+                If MsgBox("You have selected multiple files, do you want to delete them all at reboot?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, Text) = MsgBoxResult.Yes Then
+                    For Each item As String In OpenFileDialog1.FileNames
+                        deleteAtReboot.addItem(item)
+                    Next
+
+                    deleteAtReboot.save()
+                End If
+            Else
+                ' Set the selected file path to the text box
+                txtFile.Text = OpenFileDialog1.FileName
+            End If
+        End If
     End Sub
 
     ' Event handler for the context menu checkbox click
